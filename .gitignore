@@ -1,0 +1,35 @@
+# Local IDE files
+.idea/
+*.iml
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test, coverage, type-checking, and lint caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.tox/
+.nox/
+
+# Package build outputs
+build/
+dist/
+*.egg-info/
+
+# Local experiment outputs
+checkpoints/
+generated/
+artifacts/
+outputs/

@@ -1,0 +1,81 @@
+{
+  "profile": {
+    "input": "/home/pb/Documents/doktorat/tweet_dataset/tweets_ai.csv",
+    "rows_read": 893076,
+    "unique_tweet_ids": 874085,
+    "duplicate_id_rows": 13901,
+    "missing_id_rows": 0,
+    "unique_conversation_ids_seen": 868578,
+    "conversation_root_rows": 859994,
+    "retweet_rows": 0,
+    "rows_with_quote_url": 27274,
+    "quote_url_parse": {
+      "parsed_status_id": 26329,
+      "unparsed_quote_url": 945
+    },
+    "rows_with_urls": 754879,
+    "lossy_id_policy": "skip",
+    "skipped_lossy_tweet_rows": 5090,
+    "ignored_lossy_conversation_memberships": 206,
+    "lossy_id_quarantine": "/home/pb/Documents/doktorat/tweet_dataset/output/components_with_resources_safe/lossy_id_rows.csv",
+    "id_quality": {
+      "exact_digit_string": 887986,
+      "lossy_scientific_notation": 5090
+    },
+    "conversation_id_quality": {
+      "exact_digit_string": 887976,
+      "lossy_scientific_notation": 5100
+    },
+    "resource_url_unique_after_normalization": 497592
+  },
+  "relation_reconstruction": {
+    "conversation_id": {
+      "meaning": "exact conversation/thread membership; immediate reply parent is unavailable",
+      "component_count": 868784,
+      "tweet_count": 874085,
+      "singleton_count": 865599,
+      "max_size": 189,
+      "p50_size": 1,
+      "p90_size": 1,
+      "p99_size": 1
+    },
+    "quote_url": {
+      "meaning": "exact quote target when a tweet status ID can be parsed from quote_url",
+      "resolved_targets_in_dataset": 4735,
+      "unresolved_external_targets": 21594,
+      "unique_external_target_nodes": 18583,
+      "self_quote_rows_skipped": 0,
+      "component_count": 861442,
+      "tweet_count": 874085,
+      "singleton_count": 853396,
+      "max_size": 197,
+      "p50_size": 1,
+      "p90_size": 1,
+      "p99_size": 1
+    },
+    "shared_resource": {
+      "meaning": "exploratory grouping by normalized external URL; not a reply relation",
+      "enabled": true,
+      "eligible_urls": 78148,
+      "tweet_resource_edges": 289349,
+      "skipped_too_frequent_urls": 414,
+      "min_resource_frequency": 2,
+      "max_resource_frequency": 50,
+      "component_count": 655229,
+      "tweet_count": 874085,
+      "singleton_count": 580933,
+      "max_size": 4957,
+      "p50_size": 1,
+      "p90_size": 2,
+      "p99_size": 7
+    }
+  },
+  "important_limitations": [
+    "conversation_id does not identify the immediate parent of a reply",
+    "quote_url reconstructs quote edges only when it contains a parseable tweet status ID",
+    "retweet=true has no reconstructable source edge unless another field or URL identifies the original tweet",
+    "scientific-notation tweet IDs may be irreversibly rounded and must not be repaired by numeric conversion",
+    "with lossy_id_policy=skip, rows with lossy tweet IDs are excluded and lossy conversation memberships are ignored",
+    "shared-URL components are exploratory and should be kept separate from hard conversational relations"
+  ]
+}

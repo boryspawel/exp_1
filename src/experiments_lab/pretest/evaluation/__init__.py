@@ -1,0 +1,48 @@
+"""Public PRE-09 evaluation API."""
+from .metrics import (
+    CoverageMetric,
+    PathConvergenceMetrics,
+    PathPairMetric,
+    RevisionMetrics,
+    StateMetrics,
+    TopKMetric,
+    TraceStateMetrics,
+    evaluate_final_state_convergence,
+    evaluate_gaussian_state,
+    evaluate_revision_field,
+    evaluate_state_trace,
+)
+from .incremental_graph_state import (
+    MASTER_SEED,
+    REPETITION_INDEX,
+    IncrementalGraphDiagnosticCase,
+    IncrementalGraphEvaluation,
+    RevisionAggregate,
+    build_incremental_graph_diagnostic_case,
+    compare_final_states,
+    evaluate_incremental_graph_trace,
+    evaluate_revision_trace,
+)
+
+__all__ = [
+    "CoverageMetric",
+    "PathConvergenceMetrics",
+    "PathPairMetric",
+    "RevisionMetrics",
+    "StateMetrics",
+    "TopKMetric",
+    "TraceStateMetrics",
+    "evaluate_final_state_convergence",
+    "evaluate_gaussian_state",
+    "evaluate_revision_field",
+    "evaluate_state_trace",
+    "MASTER_SEED",
+    "REPETITION_INDEX",
+    "IncrementalGraphDiagnosticCase",
+    "IncrementalGraphEvaluation",
+    "RevisionAggregate",
+    "build_incremental_graph_diagnostic_case",
+    "compare_final_states",
+    "evaluate_incremental_graph_trace",
+    "evaluate_revision_trace",
+]

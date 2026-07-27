@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "protocol": {"name": "pre15-revision-validation", "version": "pre15a-v1"},
+  "profile": "confirmatory",
+  "master_seed": 1515001,
+  "learned_model_repetitions": 3,
+  "scientific_claim_permitted": true,
+  "strata": [
+    {"name": "n08_tree_only", "node_count": 8, "cross_relation_regime": "tree_only", "cross_branch_edge_count": 0},
+    {"name": "n08_sparse_cross", "node_count": 8, "cross_relation_regime": "sparse_cross", "cross_branch_edge_count": 1},
+    {"name": "n16_tree_only", "node_count": 16, "cross_relation_regime": "tree_only", "cross_branch_edge_count": 0},
+    {"name": "n16_sparse_cross", "node_count": 16, "cross_relation_regime": "sparse_cross", "cross_branch_edge_count": 1},
+    {"name": "n32_tree_only", "node_count": 32, "cross_relation_regime": "tree_only", "cross_branch_edge_count": 0},
+    {"name": "n32_sparse_cross", "node_count": 32, "cross_relation_regime": "sparse_cross", "cross_branch_edge_count": 1}
+  ],
+  "splits": [
+    {"name": "train", "counts_by_stratum": {"n08_tree_only": 4, "n08_sparse_cross": 4, "n16_tree_only": 4, "n16_sparse_cross": 4, "n32_tree_only": 4, "n32_sparse_cross": 4}},
+    {"name": "validation", "counts_by_stratum": {"n08_tree_only": 2, "n08_sparse_cross": 2, "n16_tree_only": 2, "n16_sparse_cross": 2, "n32_tree_only": 2, "n32_sparse_cross": 2}},
+    {"name": "test", "counts_by_stratum": {"n08_tree_only": 4, "n08_sparse_cross": 4, "n16_tree_only": 4, "n16_sparse_cross": 4, "n32_tree_only": 4, "n32_sparse_cross": 4}}
+  ],
+  "paths": [
+    {"name": "topological", "role": "training_and_evaluation", "members": [], "random_index": null},
+    {"name": "reverse_topological", "role": "training_and_evaluation", "members": [], "random_index": null},
+    {"name": "random_0", "role": "robustness_evaluation", "members": [], "random_index": 0},
+    {"name": "random_1", "role": "robustness_evaluation", "members": [], "random_index": 1},
+    {"name": "training_pair", "role": "training", "members": ["topological", "reverse_topological"], "random_index": null},
+    {"name": "evaluation_all", "role": "evaluation", "members": ["topological", "reverse_topological", "random_0", "random_1"], "random_index": null}
+  ],
+  "generator": {
+    "topology_base": {"schema_version": 1, "branch_count": 2, "root_count": 1, "emission_order_policy": "TOPOLOGICAL", "ingest_order_policy": "TOPOLOGICAL"},
+    "process": {"schema_version": 1, "latent_dim": 2, "parent_weight": 0.4, "cross_weight": 0.2, "resource_weight": 0.7, "branch_weight": 0.3, "resource_std": 1.0, "branch_std": 1.0, "latent_noise_std": 0.5, "observation_scale": 1.2, "observation_noise_std": 0.25}
+  },
+  "models": [
+    {"name": "zero_prior", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "last_observation", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "independent_gaussian", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "pooled_mean", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "running_mean", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "exponential_moving_average", "family": "deterministic_baseline", "input_contract": "observed_snapshot_non_graph", "retrieval_budget": null, "learned": false, "model_config": {"ema_alpha": 0.5, "variance_floor": 1e-12}, "training_config": null, "training_paths": [], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "gru_non_graph", "family": "gru_non_graph", "input_contract": "observation_sequence_non_graph", "retrieval_budget": null, "learned": true, "model_config": {"observation_dim": 2, "latent_dim": 2, "hidden_dim": 16, "num_layers": 1, "dropout": 0.0, "variance_floor": 0.0001}, "training_config": {"epochs": 200, "learning_rate": 0.02, "gradient_clip_norm": 1.0, "mean_weight": 1.0, "variance_weight": 1.0}, "training_paths": ["topological", "reverse_topological"], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "full_context_graph", "family": "full_context_graph", "input_contract": "observed_snapshot_full_context", "retrieval_budget": null, "learned": true, "model_config": {"observation_dim": 2, "latent_dim": 2, "hidden_dim": 16, "num_layers": 2, "num_heads": 2, "dropout": 0.0, "variance_floor": 0.0001, "use_global_context": true}, "training_config": {"epochs": 200, "learning_rate": 0.02, "gradient_clip_norm": 1.0, "mean_weight": 1.0, "variance_weight": 1.0}, "training_paths": ["topological", "reverse_topological"], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "incremental_full_k4", "family": "incremental_graph_state", "input_contract": "previous_runtime_plus_current_event", "retrieval_budget": 0, "learned": true, "model_config": {"observation_dim": 2, "latent_dim": 2, "hidden_dim": 16, "num_heads": 2, "num_update_layers": 1, "dropout": 0.0, "variance_floor": 0.0001}, "training_config": {"epochs": 50, "learning_rate": 0.01, "gradient_clip_norm": 1.0, "num_slots": 4, "state_weight": 1.0, "revision_weight": 1.0, "path_weight": 0.25, "state_mean_weight": 1.0, "state_variance_weight": 1.0, "revision_mean_weight": 1.0, "revision_variance_weight": 1.0, "path_mean_weight": 1.0, "path_variance_weight": 1.0}, "training_paths": ["topological", "reverse_topological"], "primary": true, "exploratory_slot_budgets": [1, 4, 8]},
+    {"name": "incremental_no_revision_k4", "family": "incremental_graph_state", "input_contract": "previous_runtime_plus_current_event", "retrieval_budget": 0, "learned": true, "model_config": {"observation_dim": 2, "latent_dim": 2, "hidden_dim": 16, "num_heads": 2, "num_update_layers": 1, "dropout": 0.0, "variance_floor": 0.0001}, "training_config": {"epochs": 50, "learning_rate": 0.01, "gradient_clip_norm": 1.0, "num_slots": 4, "state_weight": 1.0, "revision_weight": 0.0, "path_weight": 0.25, "state_mean_weight": 1.0, "state_variance_weight": 1.0, "revision_mean_weight": 1.0, "revision_variance_weight": 1.0, "path_mean_weight": 1.0, "path_variance_weight": 1.0}, "training_paths": ["topological", "reverse_topological"], "primary": false, "exploratory_slot_budgets": []},
+    {"name": "incremental_no_path_k4", "family": "incremental_graph_state", "input_contract": "previous_runtime_plus_current_event", "retrieval_budget": 0, "learned": true, "model_config": {"observation_dim": 2, "latent_dim": 2, "hidden_dim": 16, "num_heads": 2, "num_update_layers": 1, "dropout": 0.0, "variance_floor": 0.0001}, "training_config": {"epochs": 50, "learning_rate": 0.01, "gradient_clip_norm": 1.0, "num_slots": 4, "state_weight": 1.0, "revision_weight": 1.0, "path_weight": 0.0, "state_mean_weight": 1.0, "state_variance_weight": 1.0, "revision_mean_weight": 1.0, "revision_variance_weight": 1.0, "path_mean_weight": 1.0, "path_variance_weight": 1.0}, "training_paths": ["topological", "reverse_topological"], "primary": false, "exploratory_slot_budgets": []}
+  ],
+  "metrics": [
+    {"name": "final_oracle_mean_rmse", "category": "state", "direction": "lower", "implementation": "pre09.evaluate_gaussian_state.mean_rmse"},
+    {"name": "final_covariance_rmse", "category": "state", "direction": "lower", "implementation": "pre09.evaluate_gaussian_state.covariance_rmse"},
+    {"name": "final_covariance_mae", "category": "state", "direction": "lower", "implementation": "pre09.evaluate_gaussian_state.mean_absolute_covariance_error"},
+    {"name": "gaussian_nll", "category": "state", "direction": "lower", "implementation": "pre09.evaluate_gaussian_state.mean_nll"},
+    {"name": "marginal_coverage_50", "category": "state", "direction": "descriptive", "implementation": "pre09.evaluate_gaussian_state.coverage[level=0.50]"},
+    {"name": "marginal_coverage_90", "category": "state", "direction": "descriptive", "implementation": "pre09.evaluate_gaussian_state.coverage[level=0.90]"},
+    {"name": "marginal_coverage_95", "category": "state", "direction": "descriptive", "implementation": "pre09.evaluate_gaussian_state.coverage[level=0.95]"},
+    {"name": "calibration_error", "category": "state", "direction": "lower", "implementation": "pre09.evaluate_gaussian_state.mean_absolute_calibration_error"},
+    {"name": "oracle_revision_mean_delta_rmse", "category": "revision", "direction": "lower", "implementation": "pre09.evaluate_revision_field.mean_delta_rmse"},
+    {"name": "revision_covariance_delta_rmse", "category": "revision", "direction": "lower", "implementation": "pre09.evaluate_revision_field.covariance_delta_rmse"},
+    {"name": "revision_cosine_similarity", "category": "revision", "direction": "higher", "implementation": "pre09.evaluate_revision_field.mean_delta_cosine_similarity"},
+    {"name": "revision_spearman", "category": "revision", "direction": "higher", "implementation": "pre09.evaluate_revision_field.magnitude_spearman_correlation"},
+    {"name": "revision_top_k_overlap", "category": "revision", "direction": "higher", "implementation": "pre09.evaluate_revision_field.top_k.overlap_fraction"},
+    {"name": "revision_oracle_recall", "category": "revision", "direction": "higher", "implementation": "pre09.evaluate_revision_field.top_k.oracle_recall"},
+    {"name": "effective_revision_range", "category": "revision", "direction": "descriptive", "implementation": "pre09.evaluate_revision_field.predicted_effective_range"},
+    {"name": "final_cross_path_mean_rmse", "category": "path", "direction": "lower", "implementation": "pre09.evaluate_final_state_convergence.pairwise.mean_state_rmse"},
+    {"name": "final_cross_path_covariance_rmse", "category": "path", "direction": "lower", "implementation": "pre09.evaluate_final_state_convergence.pairwise.covariance_rmse"},
+    {"name": "slot_element_count", "category": "cost", "direction": "lower", "implementation": "pre13.cost.slot_element_count"},
+    {"name": "peak_node_memory_element_count", "category": "cost", "direction": "lower", "implementation": "pre13.cost.node_memory_element_count"},
+    {"name": "total_event_token_count", "category": "cost", "direction": "lower", "implementation": "pre13.cost.event_token_count"},
+    {"name": "total_touched_node_count", "category": "cost", "direction": "lower", "implementation": "pre13.cost.touched_node_count"},
+    {"name": "total_queried_node_count", "category": "cost", "direction": "lower", "implementation": "pre13.cost.queried_node_count"},
+    {"name": "incremental_teacher_final_mean_rmse", "category": "teacher_gap", "direction": "lower", "implementation": "pre09.evaluate_final_state_convergence.pairwise.mean_state_rmse"},
+    {"name": "incremental_teacher_final_covariance_rmse", "category": "teacher_gap", "direction": "lower", "implementation": "pre09.evaluate_final_state_convergence.pairwise.covariance_rmse"},
+    {"name": "incremental_teacher_revision_mean_delta_rmse", "category": "teacher_gap", "direction": "lower", "implementation": "pre14b.evaluate_revision_trace.mean_mean_delta_rmse"},
+    {"name": "slot_quality_cost", "category": "slot_probe", "direction": "descriptive", "implementation": "pre14b.slot_budget_probe"}
+  ],
+  "hypotheses": [
+    {"name": "H_REV", "kind": "primary", "models": ["incremental_full_k4", "incremental_no_revision_k4"], "metric": "oracle_revision_mean_delta_rmse", "direction": "lower", "paths": ["topological", "reverse_topological"], "success_rule": "paired_delta_full_minus_comparator_percentile_95_ci_upper_lt_zero"},
+    {"name": "H_PATH", "kind": "supportive", "models": ["incremental_full_k4", "incremental_no_path_k4"], "metric": "final_cross_path_mean_rmse", "direction": "lower", "paths": ["topological", "reverse_topological"], "success_rule": "paired_delta_full_minus_comparator_percentile_95_ci_upper_lt_zero"},
+    {"name": "H_GRAPH", "kind": "benchmark", "models": ["full_context_graph", "gru_non_graph", "independent_gaussian"], "metric": "final_oracle_mean_rmse", "direction": "lower", "paths": ["topological", "reverse_topological"], "success_rule": null},
+    {"name": "E_TEACHER_GAP", "kind": "descriptive", "models": ["incremental_full_k4", "full_context_graph"], "metric": "incremental_teacher_final_mean_rmse", "direction": "descriptive", "paths": ["topological", "reverse_topological", "random_0", "random_1"], "success_rule": null},
+    {"name": "E_SLOT", "kind": "exploratory", "models": ["incremental_full_k4"], "metric": "slot_quality_cost", "direction": "descriptive", "paths": ["topological", "reverse_topological", "random_0", "random_1"], "success_rule": null}
+  ],
+  "aggregation": {"analysis_unit": "generated_component", "revision_event_aggregation": "mean_valid_events_within_component_path", "repetition_aggregation": "mean_within_component_model_path", "path_macro_aggregation": "equal_weight_required_paths_within_component", "component_aggregation": "equal_weight_test_components", "strata_reporting": true, "primary_endpoint": "oracle_revision_mean_delta_rmse", "primary_paths": ["topological", "reverse_topological"], "pseudo_replication_units": ["atoms", "coordinates", "events", "revision_entries"]},
+  "bootstrap": {"resamples": 5000, "confidence_level": 0.95, "method": "percentile_paired_component", "unit": "generated_component", "seed_namespace": "pre15.bootstrap"},
+  "validation_policy": {"non_finite_checks_permitted": true, "catastrophic_failure_checks_permitted": true, "domain_path_support_checks_permitted": true, "separate_metric_reporting_required": true, "model_selection_permitted": false, "hyperparameter_search_permitted": false, "configuration_changes_permitted": false, "future_change_requires_new_protocol_version": true},
+  "safety": {"synthetic_vectors_only": true, "text_data_used": false, "latent_truth_used_for_training": false, "oracle_used_only_as_supervision_or_evaluation": true, "teacher_predictions_used_as_training_targets": false, "test_components_used_for_training": false, "validation_components_used_for_training": false, "incremental_model_received_full_snapshot": false, "incremental_retrieval_used": false, "incremental_retrieval_budget": 0, "raw_history_retained_by_incremental_model": false, "future_information_used": false, "branch_ids_used_as_model_features": false, "generator_only_edge_types_used_as_model_features": false, "node_id_embeddings_used": false, "gpu_used": false}
+}

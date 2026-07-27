@@ -1,0 +1,16 @@
+import json,torch
+from experiments_lab.pretest.generators.topology_g1 import *
+from experiments_lab.pretest.generators.linear_gaussian_g1 import *
+from experiments_lab.pretest.replay import *
+from experiments_lab.pretest.oracle import compute_replay_revisions
+from experiments_lab.pretest.training import *
+from experiments_lab.pretest.models import *
+from experiments_lab.pretest.evaluation import evaluate_state_trace,evaluate_gaussian_state
+SEED=161803
+def build_full_context_graph_diagnostic_case():
+ tc=TopologyG1Config(1,8,2,1,1,EmissionOrderPolicy.TOPOLOGICAL,IngestOrderPolicy.TOPOLOGICAL);pc=LinearGaussianG1Config(1,2,.4,.2,.7,.3,1.,1.,.5,1.2,.25);top=generate_topology(tc,SEED);sample=generate_linear_gaussian(top,pc,SEED);order=tuple(n.node_id for n in sorted(top.nodes,key=lambda n:n.topological_rank));a=replay_events(build_replay_events(top,sample,order));b=replay_events(build_replay_events(top,sample,tuple(reversed(order))));oa=compute_replay_revisions(a,top,pc);ob=compute_replay_revisions(b,top,pc);return top,sample,a,b,oa,ob,build_graph_training_sequence(a,oa)
+def metrics(trace,oracle):
+ t=evaluate_state_trace(trace.states,oracle.states);f=evaluate_gaussian_state(trace.states[-1],oracle.states[-1]);return {"final_mean_rmse":f.mean_rmse,"final_covariance_rmse":f.covariance_rmse,"final_covariance_mae":f.mean_absolute_covariance_error,"mean_state_rmse":t.mean_per_step_state_rmse}
+def build_full_context_graph_smoke_payload():
+ top,sample,a,b,oa,ob,seq=build_full_context_graph_diagnostic_case();m=initialize_full_context_graph_model(FullContextGraphConfig(),master_seed=SEED);pre=metrics(run_full_context_graph_model(m,a),oa);r=fit_full_context_graph_tiny(m,(seq,),master_seed=SEED,config=GraphTrainingConfig(200,.02,1.,1.,1.));ta=run_full_context_graph_model(m,a);tb=run_full_context_graph_model(m,b);ma=metrics(ta,oa);mb=metrics(tb,ob);pair=evaluate_gaussian_state(ta.states[-1],tb.states[-1]);return {"metadata":{"master_seed":SEED,"repetition_index":0,"torch_version":torch.__version__,"device":"cpu","topology_id":top.topology_id,"sample_id":sample.sample_id,"node_count":len(top.nodes),"edge_count":len(top.edges),"latent_dimension":2},"training":{"pre_training_final_mean_rmse":pre["final_mean_rmse"],"post_training_final_mean_rmse":ma["final_mean_rmse"],"initial_total_loss":r["initial_total"],"final_total_loss":r["final_total"],"loss_reduction_ratio":r["final_total"]/r["initial_total"],"epoch_count":len(r["epoch_losses"]),"first_five_epoch_losses":list(r["epoch_losses"][:5]),"last_five_epoch_losses":list(r["epoch_losses"][-5:]),"model_digest":r["digest"]},"topological_path":{"replay_trace_id":a.trace_id,**ma},"reverse_path":{"replay_trace_id":b.trace_id,**mb},"cross_path":{"final_mean_rmse":pair.mean_rmse,"final_covariance_rmse":pair.covariance_rmse,"mean_equal":pair.mean_rmse<1e-12,"covariance_equal":pair.covariance_rmse<1e-12},"safety":{"device":"cpu","gpu_used":False,"device_autodetection_used":False,"latent_truth_used_for_training":False,"oracle_used_only_as_target":True,"future_information_used":False,"generator_only_edge_types_used":False,"node_id_embeddings_used":False}}
+if __name__=="__main__":print(json.dumps(build_full_context_graph_smoke_payload(),sort_keys=True,separators=(",",":"),allow_nan=False))

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "experiments-lab"
+version = "0.0.0"
+description = "Synthetic experiments laboratory"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["torch==2.5.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,38 @@
+x-common: &common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  working_dir: /workspace
+  user: "10001:10001"
+  network_mode: none
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  init: true
+
+services:
+  check:
+    <<: *common
+    volumes:
+      - .:/workspace:ro
+    command:
+      - sh
+      - -ec
+      - |
+        python -m compileall -q src tests
+        python -m unittest discover -s tests -p "test_*.py"
+
+  shell:
+    <<: *common
+    profiles:
+      - dev
+    volumes:
+      - .:/workspace
+    stdin_open: true
+    tty: true
+    command:
+      - sh
